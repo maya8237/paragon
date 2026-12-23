@@ -117,7 +117,7 @@ const content: SiteContent = {
     networkNodes: [
       { id: 'hq', name: 'Or Yehuda', role: 'Headquarters' },
       { id: 'ramla', name: 'Ramla', role: 'Logistics centre · 3,000 m²' },
-      { id: 'tlv', name: 'Ben Gurion', role: 'Air branch · TLV' },
+      { id: 'tlv', name: 'Ben Gurion Airport', role: 'Air branch · TLV' },
       { id: 'ashdod', name: 'Ashdod', role: 'Ocean branch · port' },
       { id: 'haifa', name: 'Haifa', role: 'Ocean representative · port' },
     ],

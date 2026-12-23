@@ -128,7 +128,7 @@ const content: SiteContent = {
     networkNodes: [
       { id: 'hq', name: 'אור יהודה', role: 'משרדים ראשיים' },
       { id: 'ramla', name: 'רמלה', role: 'מרכז לוגיסטי · 3,000 מ״ר' },
-      { id: 'tlv', name: 'נתב״ג', role: 'נציגות אוויר · TLV' },
+      { id: 'tlv', name: 'נמל התעופה בן גוריון', role: 'נציגות אוויר · TLV' },
       { id: 'ashdod', name: 'אשדוד', role: 'נציגות ים · נמל' },
       { id: 'haifa', name: 'חיפה', role: 'נציגות ים · נמל' },
     ],

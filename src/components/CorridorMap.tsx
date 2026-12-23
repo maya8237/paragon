@@ -35,7 +35,7 @@ function project(lat: number, lon: number) {
 
 const NODES: Record<Location['id'], { x: number; y: number; labelX: number; labelY: number }> = {
   haifa: { ...project(32.824, 34.999), labelX: 285, labelY: 48 },
-  hq: { ...project(32.031, 34.852), labelX: 88, labelY: 365 },
+  hq: { ...project(32.031, 34.852), labelX: 136, labelY: 420 },
   tlv: { ...project(32.000, 34.871), labelX: 295, labelY: 420 },
   ramla: { ...project(31.929, 34.871), labelX: 290, labelY: 497 },
   ashdod: { ...project(31.827, 34.635), labelX: 100, labelY: 560 },
@@ -52,7 +52,7 @@ const LAND = geography.features.map((feature, i) => ({
   id: `${feature.id}-${i}`, path: polygonPath(feature.rings),
 }))
 const CONTEXT_CITIES = [
-  { id: 'telAviv' as const, ...project(32.0853, 34.7818), labelX: 115, labelY: 405 },
+  { id: 'telAviv' as const, ...project(32.0853, 34.7818), labelX: 115, labelY: 380 },
   { id: 'jerusalem' as const, ...project(31.7683, 35.2137), labelX: 333, labelY: 574 },
 ]
 

@@ -120,7 +120,7 @@ const content: SiteContent = {
     networkNodes: [
       { id: 'hq', name: 'オル・イェフダ', role: '本社' },
       { id: 'ramla', name: 'ラムラ', role: '物流センター · 3,000 m²' },
-      { id: 'tlv', name: 'ベン・グリオン', role: '航空支店 · TLV' },
+      { id: 'tlv', name: 'ベン・グリオン空港', role: '航空支店 · TLV' },
       { id: 'ashdod', name: 'アシュドッド', role: '海上支店 · 港' },
       { id: 'haifa', name: 'ハイファ', role: '海上駐在員 · 港' },
     ],
