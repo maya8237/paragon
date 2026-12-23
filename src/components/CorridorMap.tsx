@@ -219,9 +219,6 @@ export function CorridorMap({
             })}
           </g>
         </svg>
-        <figcaption className={s.attribution} dir="ltr">
-          <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>
-        </figcaption>
       </figure>
 
       {/* Mobile fallback — same five nodes, no diagram. */}

@@ -95,18 +95,6 @@
   stroke-linejoin: round;
 }
 
-.attribution {
-  padding-block: 0.4rem;
-  font-size: 0.6875rem;
-  text-align: end;
-  color: var(--slate);
-}
-
-.attribution a {
-  color: inherit;
-  text-decoration: underline;
-}
-
 .labelLeader {
   fill: none;
   stroke: var(--paragon);
