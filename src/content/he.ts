@@ -90,11 +90,6 @@ const content: SiteContent = {
     opensExternalSystem: 'נפתחת מערכת חיצונית בלשונית חדשה',
     readMore: 'קראו עוד',
     backToTop: 'חזרה למעלה',
-    networkMapLabel: 'רשת האתרים של פראגון בישראל',
-    networkMapContext: { telAviv: 'תל אביב', jerusalem: 'ירושלים', sea: 'הים התיכון', israel: 'ישראל' },
-    networkMapDescription:
-      'חמישה אתרים המחוברים בנתיבי אוויר, ים ויבשה: משרדים ראשיים באור יהודה, המרכז הלוגיסטי ברמלה, משרד האוויר בנמל התעופה בן גוריון, משרד הים בנמל אשדוד ונציגות הים בנמל חיפה.',
-    jumpToLocation: 'מעבר לפרטי ההתקשרות',
     phone: 'טל׳',
     fax: 'פקס',
     mobile: 'נייד',
@@ -125,13 +120,6 @@ const content: SiteContent = {
         href: 'https://forms.gle/1UJGFS68wG541c8y9',
       },
     },
-    networkNodes: [
-      { id: 'hq', name: 'אור יהודה', role: 'משרדים ראשיים' },
-      { id: 'ramla', name: 'רמלה', role: 'מרכז לוגיסטי · 3,000 מ״ר' },
-      { id: 'tlv', name: 'נמל התעופה בן גוריון', role: 'נציגות אוויר · TLV' },
-      { id: 'ashdod', name: 'אשדוד', role: 'נציגות ים · נמל' },
-      { id: 'haifa', name: 'חיפה', role: 'נציגות ים · נמל' },
-    ],
     figures: [
       { value: '3,000 מ"ר', label: 'מרכז לוגיסטי במרכז הארץ' },
       { value: '100%', label: 'מהפעילות המסחרית והתעשייתית בישראל בהישג\u00a0יד' },

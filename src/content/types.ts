@@ -125,15 +125,6 @@ export interface SiteContent {
     opensExternalSystem: string
     readMore: string
     backToTop: string
-    /** Screen-reader heading for the corridor map. */
-    networkMapLabel: string
-    networkMapDescription: string
-    networkMapContext: { telAviv: string; jerusalem: string; sea: string; israel: string }
-    /**
-     * Accessible name suffix for a map node on the Contact page, where each
-     * node links down to that site's card.
-     */
-    jumpToLocation: string
     phone: string
     fax: string
     mobile: string
@@ -159,8 +150,6 @@ export interface SiteContent {
        */
       quoteCta: ExternalLink
     }
-    /** The five real network nodes rendered by the corridor map. */
-    networkNodes: { id: Location['id']; name: string; role: string }[]
     figures: Figure[]
     /**
      * The three service pillars the old home page linked as image tiles. The

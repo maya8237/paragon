@@ -85,11 +85,6 @@ const content: SiteContent = {
     opensExternalSystem: '外部システムを新しいタブで開きます',
     readMore: '詳しく見る',
     backToTop: 'ページの先頭へ',
-    networkMapLabel: 'イスラエル国内のパラゴンの拠点ネットワーク',
-    networkMapContext: { telAviv: 'テルアビブ', jerusalem: 'エルサレム', sea: '地中海', israel: 'イスラエル' },
-    networkMapDescription:
-      '航空・海上・陸上の輸送路で結ばれた5つの拠点: オル・イェフダの本社、ラムラの物流センター、ベン・グリオン空港の航空支店、アシュドッド港の海上支店、ハイファ港の海上駐在員。',
-    jumpToLocation: '連絡先へ移動',
     phone: '電話',
     fax: 'FAX',
     mobile: '携帯',
@@ -117,13 +112,6 @@ const content: SiteContent = {
         href: 'https://share.hsforms.com/1tVjMQPy2RMSKL5KFIBwZTQ28zsu',
       },
     },
-    networkNodes: [
-      { id: 'hq', name: 'オル・イェフダ', role: '本社' },
-      { id: 'ramla', name: 'ラムラ', role: '物流センター · 3,000 m²' },
-      { id: 'tlv', name: 'ベン・グリオン空港', role: '航空支店 · TLV' },
-      { id: 'ashdod', name: 'アシュドッド', role: '海上支店 · 港' },
-      { id: 'haifa', name: 'ハイファ', role: '海上駐在員 · 港' },
-    ],
     figures: [
       { value: '3,000 m²', label: 'イスラエル中央部の物流センター' },
       { value: '100%', label: 'イスラエルの商工業活動をカバー' },
