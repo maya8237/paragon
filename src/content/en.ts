@@ -83,6 +83,7 @@ const content: SiteContent = {
     readMore: 'Read more',
     backToTop: 'Back to top',
     networkMapLabel: 'Paragon’s network in Israel',
+    networkMapContext: { telAviv: 'Tel Aviv', jerusalem: 'Jerusalem', sea: 'Mediterranean Sea', israel: 'ISRAEL' },
     networkMapDescription:
       'Five sites connected by air, ocean and road corridors: headquarters in Or Yehuda, the logistics centre in Ramla, the air branch at Ben Gurion Airport, the ocean branch at Ashdod Port and the ocean representative at Haifa Port.',
     jumpToLocation: 'jump to contact details',

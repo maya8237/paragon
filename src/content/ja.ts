@@ -86,6 +86,7 @@ const content: SiteContent = {
     readMore: '詳しく見る',
     backToTop: 'ページの先頭へ',
     networkMapLabel: 'イスラエル国内のパラゴンの拠点ネットワーク',
+    networkMapContext: { telAviv: 'テルアビブ', jerusalem: 'エルサレム', sea: '地中海', israel: 'イスラエル' },
     networkMapDescription:
       '航空・海上・陸上の輸送路で結ばれた5つの拠点: オル・イェフダの本社、ラムラの物流センター、ベン・グリオン空港の航空支店、アシュドッド港の海上支店、ハイファ港の海上駐在員。',
     jumpToLocation: '連絡先へ移動',

@@ -128,6 +128,7 @@ export interface SiteContent {
     /** Screen-reader heading for the corridor map. */
     networkMapLabel: string
     networkMapDescription: string
+    networkMapContext: { telAviv: string; jerusalem: string; sea: string; israel: string }
     /**
      * Accessible name suffix for a map node on the Contact page, where each
      * node links down to that site's card.

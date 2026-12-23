@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { To } from 'react-router-dom'
 import s from './CorridorMap.module.css'
+import geography from '../data/coastal-israel.json'
 import { useT } from '../i18n/useT'
 import type { Location } from '../content/types'
 
-/** The basemap and every marker share the OSM Web Mercator tile grid.
+/** The vector basemap and every marker share a Web Mercator projection.
  * Coordinates identify the named city/port/airport, not surveyed office doors.
  * Geography remains north-up in every language, including RTL.
  */
@@ -15,7 +16,6 @@ const HEIGHT = 606
 const ZOOM = 9
 const TILE_SIZE = 256
 const WORLD_SIZE = TILE_SIZE * 2 ** ZOOM
-const TILE_URL = 'https://tile.openstreetmap.org'
 
 function worldPoint(lat: number, lon: number) {
   const sin = Math.sin((lat * Math.PI) / 180)
@@ -41,12 +41,20 @@ const NODES: Record<Location['id'], { x: number; y: number; labelX: number; labe
   ashdod: { ...project(31.827, 34.635), labelX: 100, labelY: 560 },
 }
 
-const TILES: { x: number; y: number; left: number; top: number }[] = []
-for (let x = Math.floor(origin.x / TILE_SIZE); x * TILE_SIZE < origin.x + WIDTH; x++) {
-  for (let y = Math.floor(origin.y / TILE_SIZE); y * TILE_SIZE < origin.y + HEIGHT; y++) {
-    TILES.push({ x, y, left: x * TILE_SIZE - origin.x, top: y * TILE_SIZE - origin.y })
-  }
+function polygonPath(rings: number[][][]) {
+  return rings.map((ring) => ring.map(([lon, lat], i) => {
+    const { x, y } = project(lat, lon)
+    return `${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`
+  }).join(' ') + ' Z').join(' ')
 }
+
+const LAND = geography.features.map((feature, i) => ({
+  id: `${feature.id}-${i}`, path: polygonPath(feature.rings),
+}))
+const CONTEXT_CITIES = [
+  { id: 'telAviv' as const, ...project(32.0853, 34.7818), labelX: 115, labelY: 405 },
+  { id: 'jerusalem' as const, ...project(31.7683, 35.2137), labelX: 333, labelY: 574 },
+]
 
 const VIEW_BOX = `0 0 ${WIDTH} ${HEIGHT}`
 const shipmentStyle = { '--shipment-path': `path('${line('ashdod', 'ramla')}')` } as CSSProperties
@@ -103,26 +111,6 @@ export function CorridorMap({
   const { t } = useT()
   const nodes = t.home.networkNodes
   const id = useId()
-  const figureRef = useRef<HTMLElement>(null)
-  const [showTiles, setShowTiles] = useState(false)
-  useEffect(() => {
-    // Do not request tiles for the mobile list. Browser cache and Referer use
-    // their normal defaults, as required by OSM's public tile usage policy.
-    const desktop = window.matchMedia('(min-width: 48em)')
-    let visible = false
-    const update = () => setShowTiles(desktop.matches && visible)
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      update()
-    })
-    if (figureRef.current) observer.observe(figureRef.current)
-    update()
-    desktop.addEventListener('change', update)
-    return () => {
-      desktop.removeEventListener('change', update)
-      observer.disconnect()
-    }
-  }, [])
 
   // When the nodes are links the SVG is an interactive group, not a single
   // image, so it must not be collapsed to role="img".
@@ -130,7 +118,7 @@ export function CorridorMap({
 
   return (
     <div className={s.wrap}>
-      <figure className={s.figure} ref={figureRef}>
+      <figure className={s.figure}>
         <svg
           className={s.svg}
           viewBox={VIEW_BOX}
@@ -145,13 +133,24 @@ export function CorridorMap({
           </defs>
           <g aria-hidden="true" clipPath={`url(#${id}-bounds)`}>
             <rect className={s.mapGround} width={WIDTH} height={HEIGHT} />
-            {showTiles && TILES.map((tile) => (
-              <image
-                key={`${tile.x}-${tile.y}`}
-                href={`${TILE_URL}/${ZOOM}/${tile.x}/${tile.y}.png`}
-                x={tile.left} y={tile.top} width={TILE_SIZE} height={TILE_SIZE}
-                className={s.mapTile}
-              />
+            {LAND.map((land) => (
+              <path key={land.id} d={land.path} className={s.mapLand} fillRule="evenodd" />
+            ))}
+            <text className={s.regionLabel} x={306} y={160} textAnchor="middle">
+              {t.common.networkMapContext.israel}
+            </text>
+            <text className={s.seaLabel} x={86} y={215} textAnchor="middle">
+              {t.common.networkMapContext.sea}
+            </text>
+            {CONTEXT_CITIES.map((city) => (
+              <g key={city.id}>
+                <circle className={s.contextDot} cx={city.x} cy={city.y} r={2.5} />
+                <path className={s.contextLeader}
+                  d={`M ${city.x} ${city.y} L ${city.labelX} ${city.labelY - 4}`} />
+                <text className={s.contextLabel} x={city.labelX} y={city.labelY} textAnchor="middle">
+                  {t.common.networkMapContext[city.id]}
+                </text>
+              </g>
             ))}
           </g>
           <g className={s.diagram}>
@@ -182,7 +181,7 @@ export function CorridorMap({
               const marks = (
                 <>
                   <path className={s.labelLeader}
-                    d={`M ${pos.x} ${pos.y} L ${pos.labelX} ${pos.labelY + 9}`} />
+                    d={`M ${pos.x} ${pos.y} L ${pos.labelX} ${pos.labelY - 5}`} />
                   {/*
                     Make the callout a comfortable target without overlapping
                     the closely grouped geographic markers.
@@ -193,9 +192,6 @@ export function CorridorMap({
                   <circle className={s.nodeCore} cx={pos.x} cy={pos.y} r={2.5} />
                   <text className={s.nodeLabel} x={pos.labelX} y={pos.labelY} textAnchor="middle">
                     {node.name}
-                  </text>
-                  <text className={s.nodeRole} x={pos.labelX} y={pos.labelY + 17} textAnchor="middle">
-                    {node.role}
                   </text>
                 </>
               )
@@ -224,7 +220,7 @@ export function CorridorMap({
           </g>
         </svg>
         <figcaption className={s.attribution} dir="ltr">
-          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>
         </figcaption>
       </figure>
 

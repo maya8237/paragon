@@ -42,18 +42,57 @@
   direction: ltr;
 }
 
-.nodeLabel,
-.nodeRole {
+.nodeLabel {
   unicode-bidi: isolate;
 }
 
 .mapGround {
-  fill: #edf2f4;
+  fill: #dfedf3;
 }
 
-.mapTile {
-  filter: saturate(0.35);
-  opacity: 0.85;
+.mapLand {
+  fill: #f7f8f5;
+  stroke: #b4c4c8;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.regionLabel,
+.seaLabel,
+.contextLabel {
+  font-family: var(--font-body);
+  unicode-bidi: isolate;
+  text-anchor: middle;
+}
+
+.regionLabel {
+  fill: #71898d;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+}
+
+.seaLabel {
+  fill: #526f80;
+  font-size: 11px;
+}
+
+.contextDot {
+  fill: #72838b;
+}
+
+.contextLeader {
+  fill: none;
+  stroke: #9bacb2;
+  stroke-width: 0.8;
+}
+
+.contextLabel {
+  fill: #526570;
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: #f7f8f5;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .attribution {
@@ -71,12 +110,11 @@
 .labelLeader {
   fill: none;
   stroke: var(--paragon);
-  stroke-width: 0.8;
+  stroke-width: 1;
   pointer-events: none;
 }
 
-.nodeLabel,
-.nodeRole {
+.nodeLabel {
   paint-order: stroke;
   stroke: #fff;
   stroke-width: 5px;
@@ -129,8 +167,8 @@
 
 /*
  * The Contact page turns nodes into links down to their card. The hit area is
- * a plain circle, invisible until hover/focus, standing in for the 18px ring —
- * far under a usable pointer/touch target on its own.
+ * a label-sized rectangle, invisible until hover/focus, so nearby geographic
+ * markers can remain correctly positioned without overlapping hit areas.
  */
 .nodeLink {
   cursor: pointer;
@@ -169,17 +207,13 @@
 
 .nodeLabel {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 16px;
   fill: var(--text);
   transition: fill var(--dur-fast) cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
-.nodeRole {
-  font-family: var(--font-body);
-  font-size: 11px;
-  fill: var(--slate);
-}
+
 
 /*
  * The shipment pip, at rest on its destination node. --transit marks the thing

@@ -91,6 +91,7 @@ const content: SiteContent = {
     readMore: 'קראו עוד',
     backToTop: 'חזרה למעלה',
     networkMapLabel: 'רשת האתרים של פראגון בישראל',
+    networkMapContext: { telAviv: 'תל אביב', jerusalem: 'ירושלים', sea: 'הים התיכון', israel: 'ישראל' },
     networkMapDescription:
       'חמישה אתרים המחוברים בנתיבי אוויר, ים ויבשה: משרדים ראשיים באור יהודה, המרכז הלוגיסטי ברמלה, משרד האוויר בנמל התעופה בן גוריון, משרד הים בנמל אשדוד ונציגות הים בנמל חיפה.',
     jumpToLocation: 'מעבר לפרטי ההתקשרות',
