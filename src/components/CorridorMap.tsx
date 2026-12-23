@@ -1,53 +1,55 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { To } from 'react-router-dom'
 import s from './CorridorMap.module.css'
 import { useT } from '../i18n/useT'
 import type { Location } from '../content/types'
 
-/**
- * Positions for the five real sites, derived from their actual coordinates:
- *
- *   Haifa Port          32.824 N, 34.999 E
- *   Or Yehuda (HQ)      32.031 N, 34.852 E
- *   Ben Gurion (TLV)    32.000 N, 34.871 E
- *   Ramla               31.929 N, 34.871 E
- *   Ashdod Port         31.827 N, 34.635 E
- *
- * Every compass relationship between the five is preserved: Haifa is the
- * northernmost *and* the easternmost (the bay curves east), Ashdod is the
- * southernmost and westernmost, and Or Yehuda → Ben Gurion → Ramla step south
- * and east in that order.
- *
- * The east–west axis is stretched about 1.7× relative to north–south. At true
- * scale the cluster is roughly 34 km wide by 110 km tall, which would stack Or
- * Yehuda, Ben Gurion and Ramla within a few pixels of each other — the
- * stretch is what keeps those three individually legible.
- *
- * These coordinates are geography, so they are identical in both languages:
- * the diagram is deliberately NOT mirrored for RTL.
+/** The basemap and every marker share the OSM Web Mercator tile grid.
+ * Coordinates identify the named city/port/airport, not surveyed office doors.
+ * Geography remains north-up in every language, including RTL.
  */
-const NODES: Record<Location['id'], { x: number; y: number; below: boolean }> = {
-  haifa: { x: 360, y: 70, below: false },
-  hq: { x: 250, y: 320, below: false },
-  tlv: { x: 305, y: 390, below: true },
-  ramla: { x: 315, y: 480, below: true },
-  ashdod: { x: 105, y: 560, below: true },
+const WIDTH = 400
+const HEIGHT = 606
+const ZOOM = 9
+const TILE_SIZE = 256
+const WORLD_SIZE = TILE_SIZE * 2 ** ZOOM
+const TILE_URL = 'https://tile.openstreetmap.org'
+
+function worldPoint(lat: number, lon: number) {
+  const sin = Math.sin((lat * Math.PI) / 180)
+  return {
+    x: ((lon + 180) / 360) * WORLD_SIZE,
+    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * WORLD_SIZE,
+  }
 }
 
-/**
- * Label offsets. Every label is centre-anchored, because `text-anchor: start`
- * and `end` resolve against the inline base direction and would swap sides
- * between English and Hebrew — `middle` is the only direction-agnostic option.
- */
-const LABEL = { aboveName: -36, aboveRole: -20, belowName: 26, belowRole: 42 }
+// Coastal Israel: Haifa in the north through Ashdod in the south.
+const center = worldPoint(32.32, 34.85)
+const origin = { x: center.x - WIDTH / 2, y: center.y - HEIGHT / 2 }
+function project(lat: number, lon: number) {
+  const point = worldPoint(lat, lon)
+  return { x: point.x - origin.x, y: point.y - origin.y }
+}
 
-/**
- * Cropped to the *label* bounds rather than the node bounds, so the panel has
- * no dead margin around the diagram. Sized against the English labels, which
- * are the wider of the two languages. Keep in step with the stylesheet's
- * `aspect-ratio`.
- */
-const VIEW_BOX = '45 12 400 606'
+const NODES: Record<Location['id'], { x: number; y: number; labelX: number; labelY: number }> = {
+  haifa: { ...project(32.824, 34.999), labelX: 285, labelY: 48 },
+  hq: { ...project(32.031, 34.852), labelX: 88, labelY: 365 },
+  tlv: { ...project(32.000, 34.871), labelX: 295, labelY: 420 },
+  ramla: { ...project(31.929, 34.871), labelX: 290, labelY: 497 },
+  ashdod: { ...project(31.827, 34.635), labelX: 100, labelY: 560 },
+}
+
+const TILES: { x: number; y: number; left: number; top: number }[] = []
+for (let x = Math.floor(origin.x / TILE_SIZE); x * TILE_SIZE < origin.x + WIDTH; x++) {
+  for (let y = Math.floor(origin.y / TILE_SIZE); y * TILE_SIZE < origin.y + HEIGHT; y++) {
+    TILES.push({ x, y, left: x * TILE_SIZE - origin.x, top: y * TILE_SIZE - origin.y })
+  }
+}
+
+const VIEW_BOX = `0 0 ${WIDTH} ${HEIGHT}`
+const shipmentStyle = { '--shipment-path': `path('${line('ashdod', 'ramla')}')` } as CSSProperties
 
 type Corridor = {
   from: Location['id']
@@ -73,7 +75,7 @@ function line(from: Location['id'], to: Location['id']): string {
 }
 
 /**
- * The hero diagram.
+ * The coastal Israel network map.
  *
  * Above 48em this renders as an SVG whose corridors draw in sequence, with one
  * shipment pip running Ashdod → Ramla once before coming to rest. Below 48em
@@ -100,6 +102,27 @@ export function CorridorMap({
 }) {
   const { t } = useT()
   const nodes = t.home.networkNodes
+  const id = useId()
+  const figureRef = useRef<HTMLElement>(null)
+  const [showTiles, setShowTiles] = useState(false)
+  useEffect(() => {
+    // Do not request tiles for the mobile list. Browser cache and Referer use
+    // their normal defaults, as required by OSM's public tile usage policy.
+    const desktop = window.matchMedia('(min-width: 48em)')
+    let visible = false
+    const update = () => setShowTiles(desktop.matches && visible)
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      update()
+    })
+    if (figureRef.current) observer.observe(figureRef.current)
+    update()
+    desktop.addEventListener('change', update)
+    return () => {
+      desktop.removeEventListener('change', update)
+      observer.disconnect()
+    }
+  }, [])
 
   // When the nodes are links the SVG is an interactive group, not a single
   // image, so it must not be collapsed to role="img".
@@ -107,16 +130,30 @@ export function CorridorMap({
 
   return (
     <div className={s.wrap}>
-      <figure className={s.figure}>
+      <figure className={s.figure} ref={figureRef}>
         <svg
           className={s.svg}
           viewBox={VIEW_BOX}
           role={svgRole}
-          aria-labelledby="corridor-title corridor-desc"
+          aria-labelledby={`${id}-title ${id}-desc`}
         >
-          <title id="corridor-title">{t.common.networkMapLabel}</title>
-          <desc id="corridor-desc">{t.common.networkMapDescription}</desc>
+          <title id={`${id}-title`}>{t.common.networkMapLabel}</title>
+          <desc id={`${id}-desc`}>{t.common.networkMapDescription}</desc>
 
+          <defs>
+            <clipPath id={`${id}-bounds`}><rect width={WIDTH} height={HEIGHT} rx={8} /></clipPath>
+          </defs>
+          <g aria-hidden="true" clipPath={`url(#${id}-bounds)`}>
+            <rect className={s.mapGround} width={WIDTH} height={HEIGHT} />
+            {showTiles && TILES.map((tile) => (
+              <image
+                key={`${tile.x}-${tile.y}`}
+                href={`${TILE_URL}/${ZOOM}/${tile.x}/${tile.y}.png`}
+                x={tile.left} y={tile.top} width={TILE_SIZE} height={TILE_SIZE}
+                className={s.mapTile}
+              />
+            ))}
+          </g>
           <g className={s.diagram}>
             {CORRIDORS.map((c) => (
               <path
@@ -136,30 +173,28 @@ export function CorridorMap({
             ))}
 
             {/* The travelling shipment — the one saturated mark on the page. */}
-            <circle className={s.pipHalo} r={9} cx={0} cy={0} />
-            <circle className={s.pip} r={4} cx={0} cy={0} />
+            <circle className={s.pipHalo} style={shipmentStyle} r={7} cx={0} cy={0} />
+            <circle className={s.pip} style={shipmentStyle} r={3} cx={0} cy={0} />
 
             {nodes.map((node, i) => {
               const pos = NODES[node.id]
-              // Name always reads above its role, whichever side of the node
-              // the label block sits on.
-              const nameY = pos.y + (pos.below ? LABEL.belowName : LABEL.aboveName)
-              const roleY = pos.y + (pos.below ? LABEL.belowRole : LABEL.aboveRole)
 
               const marks = (
                 <>
+                  <path className={s.labelLeader}
+                    d={`M ${pos.x} ${pos.y} L ${pos.labelX} ${pos.labelY + 9}`} />
                   {/*
-                    Invisible hit area. The node ring is only 18px across, well
-                    under a comfortable target, so the pointer and focus target
-                    is this circle instead.
+                    Make the callout a comfortable target without overlapping
+                    the closely grouped geographic markers.
                   */}
-                  {linked ? <circle className={s.nodeHit} cx={pos.x} cy={pos.y} r={26} /> : null}
-                  <circle className={s.nodeRing} cx={pos.x} cy={pos.y} r={9} />
-                  <circle className={s.nodeCore} cx={pos.x} cy={pos.y} r={3} />
-                  <text className={s.nodeLabel} x={pos.x} y={nameY} textAnchor="middle">
+                  {linked ? <rect className={s.nodeHit} x={pos.labelX - 90}
+                    y={pos.labelY - 19} width={180} height={44} rx={4} /> : null}
+                  <circle className={s.nodeRing} cx={pos.x} cy={pos.y} r={6} />
+                  <circle className={s.nodeCore} cx={pos.x} cy={pos.y} r={2.5} />
+                  <text className={s.nodeLabel} x={pos.labelX} y={pos.labelY} textAnchor="middle">
                     {node.name}
                   </text>
-                  <text className={s.nodeRole} x={pos.x} y={roleY} textAnchor="middle">
+                  <text className={s.nodeRole} x={pos.labelX} y={pos.labelY + 17} textAnchor="middle">
                     {node.role}
                   </text>
                 </>
@@ -188,6 +223,9 @@ export function CorridorMap({
             })}
           </g>
         </svg>
+        <figcaption className={s.attribution} dir="ltr">
+          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+        </figcaption>
       </figure>
 
       {/* Mobile fallback — same five nodes, no diagram. */}

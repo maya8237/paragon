@@ -1,7 +1,7 @@
 /*
  * The corridor map — the page's one loud element.
  *
- * Five real sites, abstracted to nodes, with air / ocean / road corridors
+ * Five real sites on a geographic basemap, with air / ocean / road corridors
  * between them. On load the corridors draw in sequence and a single shipment
  * pip runs one corridor once, then rests.
  *
@@ -29,7 +29,9 @@
   block-size: auto;
   /* Guarantees a box even before the intrinsic ratio is resolved. */
   aspect-ratio: 400 / 606;
-  overflow: visible;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
   /*
    * The diagram is a map, so it must not mirror with the reading direction —
    * Haifa stays north-east of Ashdod in Hebrew exactly as it does in English.
@@ -43,6 +45,42 @@
 .nodeLabel,
 .nodeRole {
   unicode-bidi: isolate;
+}
+
+.mapGround {
+  fill: #edf2f4;
+}
+
+.mapTile {
+  filter: saturate(0.35);
+  opacity: 0.85;
+}
+
+.attribution {
+  padding-block: 0.4rem;
+  font-size: 0.6875rem;
+  text-align: end;
+  color: var(--slate);
+}
+
+.attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.labelLeader {
+  fill: none;
+  stroke: var(--paragon);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+
+.nodeLabel,
+.nodeRole {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 
 /*
@@ -149,14 +187,14 @@
  */
 .pip {
   fill: var(--transit);
-  offset-path: path('M 105 560 L 315 480');
+  offset-path: var(--shipment-path);
   offset-distance: 100%;
 }
 
 .pipHalo {
   fill: var(--transit);
   opacity: 0.18;
-  offset-path: path('M 105 560 L 315 480');
+  offset-path: var(--shipment-path);
   offset-distance: 100%;
 }
 
@@ -298,7 +336,7 @@ a.nodeListRow:hover .nodeListName {
 }
 
 @media (max-width: 47.99em) {
-  .svg {
+  .figure {
     display: none;
   }
 }
