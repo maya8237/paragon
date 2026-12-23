@@ -13,7 +13,6 @@ import {
 } from '../components/ui'
 import { CertList, ExternalLink, FigureStat } from '../components/bits'
 import { Plate, type PhotoName } from '../components/Plate'
-import { CorridorMap } from '../components/CorridorMap'
 import { HeroGlobe } from '../components/HeroGlobe'
 import { Glyph } from '../components/icons'
 import { Reveal } from '../components/Reveal'
@@ -152,28 +151,20 @@ export default function Home() {
       </Section>
 
       <Section labelledBy="network-heading">
-        <div className={s.network}>
-          <div className={s.networkCopy}>
-            <SectionHead
-              eyebrow={home.sections.networkEyebrow}
-              heading={home.sections.networkHeading}
-              id="network-heading"
-            />
-            {home.hero.lede.slice(1).map((p) => (
-              <p key={p} className={s.networkText}>
-                {p}
-              </p>
-            ))}
-            <ButtonRow>
-              <ButtonLink to={home.hero.secondaryCta.to}>{home.hero.secondaryCta.label}</ButtonLink>
-            </ButtonRow>
-          </div>
-          <div className={s.mapPanel}>
-            <CorridorMap
-              linked
-              hrefForNode={(id) => ({ pathname: langPath('/contact'), hash: `#${id}` })}
-            />
-          </div>
+        <div className={s.networkCopy}>
+          <SectionHead
+            eyebrow={home.sections.networkEyebrow}
+            heading={home.sections.networkHeading}
+            id="network-heading"
+          />
+          {home.hero.lede.slice(1).map((p) => (
+            <p key={p} className={s.networkText}>
+              {p}
+            </p>
+          ))}
+          <ButtonRow>
+            <ButtonLink to={home.hero.secondaryCta.to}>{home.hero.secondaryCta.label}</ButtonLink>
+          </ButtonRow>
         </div>
       </Section>
 

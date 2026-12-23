@@ -155,21 +155,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
-/* Network: copy beside the corridor map. */
-.network {
-  display: grid;
-  gap: var(--space-xl);
-  align-items: center;
-}
-
-@media (min-width: 56em) {
-  .network {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-    gap: var(--space-2xl);
-  }
-}
-
+/* Network introduction links to the existing location cards. */
 .networkCopy {
+  max-inline-size: 65ch;
   display: flex;
   flex-direction: column;
 }
@@ -182,16 +170,6 @@
   color: var(--slate);
   line-height: 1.6;
   margin-block-end: var(--space-s);
-}
-
-.mapPanel {
-  padding: var(--space-l) var(--space-m);
-  background:
-    radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 18px 18px,
-    var(--surface);
-  border: var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
 }
 
 .certBand {

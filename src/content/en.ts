@@ -82,10 +82,6 @@ const content: SiteContent = {
     opensExternalSystem: 'Opens an external system in a new tab',
     readMore: 'Read more',
     backToTop: 'Back to top',
-    networkMapLabel: 'Paragon’s network in Israel',
-    networkMapDescription:
-      'Five sites connected by air, ocean and road corridors: headquarters in Or Yehuda, the logistics centre in Ramla, the air branch at Ben Gurion Airport, the ocean branch at Ashdod Port and the ocean representative at Haifa Port.',
-    jumpToLocation: 'jump to contact details',
     phone: 'Tel',
     fax: 'Fax',
     mobile: 'Mobile',
@@ -113,13 +109,6 @@ const content: SiteContent = {
         href: 'https://share.hsforms.com/1tVjMQPy2RMSKL5KFIBwZTQ28zsu',
       },
     },
-    networkNodes: [
-      { id: 'hq', name: 'Or Yehuda', role: 'Headquarters' },
-      { id: 'ramla', name: 'Ramla', role: 'Logistics centre · 3,000 m²' },
-      { id: 'tlv', name: 'Ben Gurion', role: 'Air branch · TLV' },
-      { id: 'ashdod', name: 'Ashdod', role: 'Ocean branch · port' },
-      { id: 'haifa', name: 'Haifa', role: 'Ocean representative · port' },
-    ],
     figures: [
       { value: '3,000 m²', label: 'Logistics centre in central Israel' },
       { value: '100%', label: 'of Israel’s commercial and industrial activity in reach' },
